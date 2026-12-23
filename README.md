@@ -75,3 +75,28 @@ Proje klasöründe aşağıdaki komutu çalıştırarak modeli eğitebilir, test
 ```bash
 python mnist_ysa.py
 ```
+
+---
+
+## Aşama 5: Sonuçların Yorumlanması
+
+1. **Görüntüleri neden normalize ettiniz?**  
+   Piksel değerlerini `0–255` aralığından `0–1` aralığına ölçeklemek (`x / 255.0`), optimizasyon algoritmasının (`adam`) daha hızlı ve kararlı bir şekilde yakınsamasını sağlar. Büyük giriş değerlerinin ağırlık güncellemelerinde dengesizliğe yol açmasını önler ve gizli/çıkış katmanlarındaki aktivasyon fonksiyonlarının verimli çalışmasına yardımcı olur.
+
+2. **Çıkış katmanında neden 10 nöron kullandınız?**  
+   MNIST veri setinde `0`'dan `9`'a kadar toplam **10 farklı rakam sınıfı** bulunmaktadır. Çok sınıflı sınıflandırma probleminde her bir rakam sınıfı için ayrı bir olasılık değeri üretebilmek amacıyla çıkış katmanında sınıf sayısı kadar, yani `10` nöron kullanılmıştır.
+
+3. **Softmax aktivasyon fonksiyonunun görevi nedir?**  
+   Çıkış katmanındaki 10 nörondan elde edilen ham çıktıları (logits) `0` ile `1` arasında değerlere ve toplamı `1`'e (`%100`) eşit olan bir **olasılık dağılımına** dönüştürür. Bu sayede her sınıfın tahmin edilme olasılığı doğrudan yorumlanabilir ve en yüksek olasılığa sahip sınıf (`argmax`) nihai tahmin olarak seçilir.
+
+4. **60.000 eğitim örneği, 64 batch size ve 5 epoch için bir epoch içerisindeki ve toplam iterasyon sayısını hesaplayınız.**  
+   Son eksik batch'in de işlendiği kabul edildiğinde:
+   - **Bir epoch içerisindeki iterasyon sayısı:** `60.000 / 64 = 937.5` $\rightarrow$ **938 iterasyon/epoch**
+   - **Toplam iterasyon sayısı (5 epoch):** `938 × 5 =` **4.690 toplam iterasyon**
+
+5. **Modelinizin başarı oranı nedir? Performansı artırmak için neler yapılabilir?**  
+   Modelin test veri seti üzerindeki doğruluk oranı **%97.60** (test kayıp değeri: **0.0834**) olarak ölçülmüştür. Performansı daha da artırmak için şunlar yapılabilir:
+   - **Evrişimli Sinir Ağı (CNN) kullanımı:** Tam bağlantılı (`Dense`) katmanlar yerine `Conv2D` ve `MaxPooling2D` katmanları kullanarak görüntüdeki uzamsal (mekânsal) özellikleri doğrudan öğrenmek.
+   - **Düzenlileştirme (Regularization):** Aşırı öğrenmeyi (overfitting) önlemek için `Dropout` veya `BatchNormalization` katmanları eklemek.
+   - **Veri artırma (Data Augmentation):** Eğitim görüntülerine küçük açılı döndürme veya kaydırma uygulayarak modelin genelleme yeteneğini güçlendirmek.
+   - **Hiperparametre ayarı:** `EarlyStopping` kullanarak epoch sayısını artırmak, öğrenme oranını (learning rate) veya katman/nöron sayılarını optimize etmek.
